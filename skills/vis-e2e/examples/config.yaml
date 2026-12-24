@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=../schemas/config.schema.json
 environment: |
-  在 Chrome 的独立浏览器上下文中打开商城测试站点。
-  优先使用 Playwright 截图和发送鼠标、键盘输入，也可使用 Puppeteer。
+  Open the test storefront in an isolated Chrome browser context.
+  Prefer Playwright for screenshots, mouse clicks, and keyboard input.
+  Puppeteer is also acceptable.

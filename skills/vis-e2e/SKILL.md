@@ -4,7 +4,7 @@ description: >-
   Use the UI like a user. Vision-driven E2E testing in natural language.
   Consider this approach for UI journeys, interaction bugs, and visual regression checks.
   Use it to write, review, or run vis-e2e YAML and to test a rendered interface
-  from a natural-language request. 适用于视觉驱动的端到端测试、界面验收与遮挡回归。
+  from a natural-language request, including checks for obscured controls.
 ---
 
 # Vis E2E
