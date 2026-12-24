@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vis E2E feature suite",
+  "description": "One YAML file groups independent journeys for one feature. For each selected case, run beforeEach, setup, steps, verify, cleanup and afterEach in that order. Omitted lists do nothing. Always attempt applicable cleanup.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cases"],
+  "properties": {
+    "environment": {
+      "title": "File environment",
+      "description": "Describe the target UI and interaction tools for this suite. Replaces the owning application's entire environment. Omit to inherit its default.",
+      "$ref": "#/$defs/text",
+      "examples": ["Run the test build in Chrome. Prefer Playwright for screenshots, pointer input and typing."]
+    },
+    "beforeEach": {
+      "title": "Shared preparation",
+      "description": "Run these fixture calls in order before each selected case, including when running a single case.",
+      "$ref": "#/$defs/fixtures",
+      "examples": [[{ "session.signIn": { "role": "member" } }]]
+    },
+    "cases": {
+      "title": "Test cases",
+      "description": "One or more independently runnable journeys. Case names must be unique within the file. Check that rule separately from schema validation.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/case" },
+      "examples": [[{ "name": "Open help", "steps": [{ "act": "Open Help from the menu." }, { "assert": "The Help title and search field are fully visible." }] }]]
+    },
+    "afterEach": {
+      "title": "Shared cleanup",
+      "description": "Release shared test resources for each selected case after its own cleanup. Attempt this even if a prior step or cleanup failed.",
+      "$ref": "#/$defs/fixtures",
+      "examples": [[{ "session.end": {} }]]
+    }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "steps"],
+      "properties": {
+        "name": {
+          "title": "Case name",
+          "description": "A human-readable, file-unique description of the behavior. Use the file path and this exact name for selection and reporting.",
+          "$ref": "#/$defs/text",
+          "examples": ["Apply the in-stock filter on a small screen"]
+        },
+        "environment": {
+          "title": "Case environment",
+          "description": "Complete target and tool description for this case only. Overrides both file and application settings without merging. If all levels are absent, use the requested or unambiguous target.",
+          "$ref": "#/$defs/text",
+          "examples": ["Use the Android test build in the emulator. Capture the screen and send taps using ADB."]
+        },
+        "setup": {
+          "title": "Case preparation",
+          "description": "Prepare only the prerequisites specific to this case after beforeEach. Keep the behavior under test in the UI steps.",
+          "$ref": "#/$defs/fixtures",
+          "examples": [[{ "cart.seed": { "quantity": 1 } }]]
+        },
+        "steps": {
+          "title": "Visual journey",
+          "description": "Ordered steps with exactly one act or assert per entry. Include at least one visual assertion. An observation-only case may begin with an assertion.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/step" },
+          "contains": { "type": "object", "properties": { "assert": true }, "required": ["assert"] },
+          "examples": [[{ "act": "Open the cart." }, { "assert": "The cart shows one item and the checkout button is unobstructed." }]]
+        },
+        "verify": {
+          "title": "Independent data checks",
+          "description": "Run read-only checks after the UI journey. Compare each expected field by value and type, ignoring extra top-level fields. A data check cannot substitute for a visual assertion.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/check" },
+          "examples": [[{ "read": "cart.summary", "expected": { "count": 1 } }]]
+        },
+        "cleanup": {
+          "title": "Case cleanup",
+          "description": "Release resources acquired for this case before afterEach, including on failure. Limit cleanup to this run's test data.",
+          "$ref": "#/$defs/fixtures",
+          "examples": [[{ "cart.release": {} }]]
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "act": {
+          "title": "User action",
+          "description": "Express the user's goal and inputs in natural language. The agent locates targets from fresh screenshots and interacts through user inputs. Leave selectors and coordinates out of the specification.",
+          "$ref": "#/$defs/text",
+          "examples": ["Open Filters and select In stock. Leave the panel open."]
+        },
+        "assert": {
+          "title": "Visual assertion",
+          "description": "State what must be visibly true at this point. Judge from the rendered interface, including text, layout, state and occlusion. Internal state cannot establish a visual pass.",
+          "$ref": "#/$defs/text",
+          "examples": ["The entire Apply button is visible above the bottom navigation."]
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["read", "expected"],
+      "properties": {
+        "read": {
+          "title": "Read-only capability",
+          "description": "An existing project reader scoped to the current test data. Resolve it by convention without a registration table.",
+          "$ref": "#/$defs/key",
+          "examples": ["catalog.summary"]
+        },
+        "expected": {
+          "title": "Expected fields",
+          "description": "One or more expected data fields. Use the same types and units as the reader. Keep fixture secrets out of the specification.",
+          "type": "object",
+          "minProperties": 1,
+          "examples": [{ "count": 1, "inStock": true }]
+        }
+      }
+    },
+    "text": { "type": "string", "pattern": "\\S" },
+    "key": {
+      "type": "string",
+      "description": "A dotted capability name with at least two segments. Each segment starts with a lowercase ASCII letter.",
+      "pattern": "^[a-z][a-zA-Z0-9_-]*(\\.[a-z][a-zA-Z0-9_-]*)+$"
+    },
+    "fixtures": {
+      "title": "Fixture calls",
+      "description": "Each item maps exactly one dotted project capability to an argument object. Use {} when it takes no arguments. Names describe capabilities, never shell commands.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 1,
+        "propertyNames": { "$ref": "#/$defs/key" },
+        "additionalProperties": { "type": "object" }
+      }
+    }
+  }
+}

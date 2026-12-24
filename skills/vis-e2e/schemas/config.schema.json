@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vis E2E application configuration",
+  "description": "Optional defaults for one application. In the default layout this document lives at <app>/e2e/config.yaml. It never supplies defaults to a sibling or nested app.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["environment"],
+  "properties": {
+    "environment": {
+      "title": "Application environment",
+      "description": "Describe the target UI, runtime and interaction tools in natural language. Optionally specify the build, device, viewport, entry point or readiness signal. Distinguish preferred tools from hard requirements. A file or case environment replaces this entire value. Omit the configuration file when no app default is needed.",
+      "type": "string",
+      "pattern": "\\S",
+      "examples": [
+        "Open the test site in Chrome. Prefer Playwright for screenshots and mouse input.",
+        "Use the Android test build on the connected emulator. ADB is required.",
+        "Run the mini program in WeChat DevTools on macOS. Use the simulator window for visual interaction."
+      ]
+    }
+  }
+}

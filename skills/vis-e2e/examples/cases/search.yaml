@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../schemas/case.schema.json
+# 示例夹具为每条用例准备独立的测试商品目录，结束后释放。
+beforeEach:
+  - catalog.createIsolated:
+      products:
+        - { name: 轻音无线耳机, price: 129, inStock: true }
+        - { name: 星河无线耳机, price: 199, inStock: false }
+        - { name: 便携音箱, price: 159, inStock: true }
+
+cases:
+  - name: 按关键词搜索并打开商品详情
+    steps:
+      - act: 从商城首页搜索“无线耳机”。
+      - assert: 搜索结果共两件，分别是“轻音无线耳机”和“星河无线耳机”，没有“便携音箱”。
+      - act: 打开“轻音无线耳机”的商品详情。
+      - assert: 商品标题完整显示“轻音无线耳机”，价格为 129 元。
+
+  - name: 在手机上筛选有货商品并清除筛选
+    environment: |
+      在 Android 模拟器中打开商城测试版，使用 ADB 截图、点击和滑动。
+    steps:
+      - act: 从商城首页打开全部商品，展开筛选面板，选中“仅看有货”，暂不应用。
+      - assert: “仅看有货”已选中，“应用筛选”按钮的文字和边界完整可见，底部导航没有遮挡按钮。
+      - act: 点击“应用筛选”。
+      - assert: 结果共两件，显示“轻音无线耳机”和“便携音箱”，没有缺货的“星河无线耳机”。
+      - act: 清除筛选并返回商品列表。
+      - assert: 列表恢复为三件商品，“星河无线耳机”重新出现且标有“缺货”。
+
+afterEach:
+  - catalog.releaseIsolated: {}

@@ -1,0 +1,11 @@
+{
+  "name": "hstack",
+  "displayName": "hstack",
+  "version": "0.1.0",
+  "description": "Independent agent skills for software development. Start with visual end-to-end testing in natural language.",
+  "skills": "./skills/",
+  "author": {
+    "name": "hstack contributors"
+  },
+  "repository": "https://github.com/0kochen/hstack"
+}
