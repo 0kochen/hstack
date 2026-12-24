@@ -50,5 +50,3 @@ See the [app defaults](skills/vis-e2e/examples/config.yaml), [search and filteri
 ## Extend hstack
 
 Each directory under `skills/` is independently installable. See [Adding a skill](CONTRIBUTING.md) for the layout and local checks.
-
-The collection layout and selective installation approach were inspired by [pstack](https://github.com/backnotprop/pstack).

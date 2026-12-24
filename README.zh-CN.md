@@ -50,5 +50,3 @@ Agent 根据画面定位控件。即使按钮露出的一角可以点击，只�
 ## 扩展 hstack
 
 在 `skills/` 下为每个技能建立独立目录。参见[新增技能与本地验证](CONTRIBUTING.md)。
-
-项目的技能组织和按需安装方式参考了 [pstack](https://github.com/backnotprop/pstack)。
